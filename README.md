@@ -13,3 +13,14 @@ All-in-one fitness tracker for Android. Installed app name: **OnGoal**.
 ```
 git add . && git commit -m "update" && git tag v1.0.1 && git push origin main v1.0.1
 ```
+
+## Permanent signing key (so updates install over old versions)
+One-time, in Termux, **after the repo exists**:
+```
+bash setup-signing.sh yourname/OnGoal-The-Fitness-Tracker
+```
+This creates one master key (`~/my-android-key.jks`), saves it as GitHub secrets for this repo and backs it up to your Download folder. **Move the backup to Google Drive.**
+
+### For every future app
+1. Run `bash setup-signing.sh yourname/new-repo` (re-uses the same key).
+2. Copy the `signingConfigs`/`versionCode` parts of `app/build.gradle` and the "Load permanent signing key" + "Build signed release APK" steps of `.github/workflows/build.yml`.

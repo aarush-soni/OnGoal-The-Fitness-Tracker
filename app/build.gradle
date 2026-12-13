@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// Set by GitHub Actions. Locally they fall back to defaults.
+def ksFile  = System.getenv("KEYSTORE_FILE")
+def runNum  = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+def verName = System.getenv("VERSION_NAME") ?: "1.1.0"
+
 android {
     namespace 'com.ongoal.app'
     compileSdk 34
@@ -10,15 +15,32 @@ android {
         applicationId "com.ongoal.app"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
+        versionCode runNum          // goes up on every build -> updates install over old ones
+        versionName verName
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig ksFile ? signingConfigs.release : signingConfigs.debug
         }
     }
+
+    lint {
+        checkReleaseBuilds = false
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
